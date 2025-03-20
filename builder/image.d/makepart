@@ -70,7 +70,7 @@ sed 's/#.*//;/^[[:space:]]*$/d' \
 		# we iterate depth sorted, so all other partitions should already have been processed and written to fstab
 		options="$options,x-systemd.growfs"
 		echo "$source" "$target" "$fs" "$options" "$dump" "$pass" >> "$fstab"
-		
+
 		column -t "$fstab" | tac > "$rootfs_work/etc/fstab"
 	fi
 
@@ -81,6 +81,7 @@ sed 's/#.*//;/^[[:space:]]*$/d' \
 
 	file="$(mktemp)"
 	truncate -s "$size" "$file"
+	losetup -D
 
 	case "$fs" in
 		"ext4")
@@ -101,6 +102,33 @@ sed 's/#.*//;/^[[:space:]]*$/d' \
 			umount -l "$rootfs/proc"
 			umount -R "$rootfs/tmp"
 			umount -l "$rootfs/builder"
+			rmdir "$rootfs/builder"
+			;;
+		"xfs")
+			[ ! -e "$rootfs/builder" ]
+			mkdir "$rootfs/builder"
+			mount --rbind --make-rprivate /builder "$rootfs/builder"
+			mount -t tmpfs -o size="$TEMPFS_SIZE" none "$rootfs/tmp"
+			[[ "$data_source" == /tmp* ]]
+			[ "$(dirname "$file")" = /tmp ]
+			mkdir -p "$rootfs$data_source"
+			mount --bind "$data_source" "$rootfs$data_source"
+			touch "$rootfs$file"
+			mount --bind "$file" "$rootfs$file"
+			mount --bind /etc/resolv.conf "$rootfs/etc/resolv.conf"
+			mount --rbind --make-rprivate /proc "$rootfs/proc"
+			mount --rbind --make-rprivate /dev "$rootfs/dev"
+			mount --rbind --make-rprivate /sys "$rootfs/sys"
+			#shellcheck disable=SC2046
+			# we are not able to create reproducible xfs now, missing options
+			chroot "$rootfs" make_xfs -t "$BUILDER_TIMESTAMP" -h "gardenlinux:$BUILDER_VERSION:partition:$target" ${uuid:+"-u"} ${uuid:+"$uuid"} ${label:+"-l"} ${label:+"$label"} -q $([ "$resize" = 0 ] || echo "-m") $(grep -v x-systemd.growfs <<< "$options" &> /dev/null || echo "-j") -p 16 "$data_source" "$file"
+			sleep 3
+			umount -R "$rootfs/proc"
+			umount -R "$rootfs/dev"
+			umount -R "$rootfs/sys"
+			umount "$rootfs/etc/resolv.conf"
+			umount -R "$rootfs/tmp"
+			umount -R "$rootfs/builder"
 			rmdir "$rootfs/builder"
 			;;
 		"vfat")
@@ -136,7 +164,7 @@ sed 's/#.*//;/^[[:space:]]*$/d' \
 	dump=0
 	pass=$( ([[ "$(cut -c 1 <<< "$target")" != "/" ]] && echo 0) || ([[ "$target" = "/" ]] && echo 1) || echo 2)
 
-	
+
 	part_uuid=$(echo "gardenlinux:$BUILDER_VERSION:part_uuid:$source" | uuid_hash)
 	if [ "$is_final_partition" = 1 ]; then
 		[ ! -s "$final_partition" ]
@@ -144,7 +172,7 @@ sed 's/#.*//;/^[[:space:]]*$/d' \
 	else
 		echo -e "$part_uuid\t$type\t$size\t$syslinux\t$file\t$label" >> "$partitions"
 	fi
-	
+
 	echo "$source" "$target" "$fs" "$options" "$dump" "$pass" >> "$fstab"
   done
 

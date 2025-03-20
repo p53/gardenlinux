@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+
+set -Eeufo pipefail
+
+trap "losetup -D" EXIT SIGINT SIGTERM SIGUSR1
+
+exec 2>&1
+
+hash_prefix=xfs
+uuid=
+label=
+tmp_mount=/tmp/mount
+
+while [ $# -gt 0 ]; do
+	case "$1" in
+		-h|--hash-prefix)
+			hash_prefix="$2:$hash_prefix"
+			shift 2
+			;;
+		-u|--uuid)
+			uuid="$2"
+			shift 2
+			;;
+		-l|--label)
+			label="$2"
+			shift 2
+			;;
+		*)
+			break
+			;;
+	esac
+done
+
+source="$1"
+target="$2"
+shift 2
+
+[ -d "$source" ]
+[ -f "$target" ]
+
+# set uuid and HTREE hash_seed to reproducible values instead of default random generated ones
+uuid=${uuid:-$(echo -n "$hash_prefix:uuid" | uuid_hash)}
+
+truncate -s +1G "$target"
+
+dev=$(losetup --find --show "$target")
+losetup -b 512 "$dev"
+
+mkfs -t xfs -b size=4096 -m uuid="$uuid" ${label:+"-L"} ${label:+"$label"} -i size=512 "$dev"
+
+mkdir -p $tmp_mount
+mount -t xfs "$dev" $tmp_mount
+
+apt update
+apt install -y rsync
+
+# in case source is not / filesystem we need to append slash so that rsync
+# copies only its content not folder itself
+if [[ ! "$source" =~ .*/$ ]]
+then
+	source="$source/"
+fi
+
+rsync \
+	--quiet \
+	--whole-file \
+	--fsync \
+	--archive \
+	--hard-links \
+	--perms \
+	--executability \
+	--acls \
+	--xattrs \
+	--owner \
+	--group \
+	--devices \
+	--specials \
+	--times \
+	--atimes \
+	"$source" $tmp_mount
+
+umount "$dev"
+losetup -D
