@@ -1,0 +1,10 @@
+[Unit]
+Wants=sysroot-boot-efi.mount
+After=sysroot-boot-efi.mount
+Wants=update-initramfs.service
+After=update-initramfs.service
+OnFailure=emergency.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/bootctl install --esp-path=/sysroot/boot/efi --boot-path=/sysroot/boot --root=/sysroot/

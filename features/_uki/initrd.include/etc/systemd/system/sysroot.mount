@@ -1,0 +1,11 @@
+[Unit]
+Wants=dev-disk-by\x2dlabel-ROOT.device
+After=dev-disk-by\x2dlabel-ROOT.device
+Wants=systemd-repart.service
+After=systemd-repart.service
+Before=sysroot-boot-efi.mount
+OnFailure=emergency.target
+
+[Mount]
+What=/dev/disk/by-label/ROOT
+Where=/sysroot

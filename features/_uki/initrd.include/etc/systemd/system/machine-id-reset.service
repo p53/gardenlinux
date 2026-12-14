@@ -1,0 +1,8 @@
+[Unit]
+Wants=sysroot.mount
+After=sysroot.mount
+OnFailure=emergency.target
+
+[Service]
+Type=simple
+ExecStart=echo "uninitialized" > "/sysroot/etc/machine-id"

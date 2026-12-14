@@ -1,0 +1,8 @@
+[Unit]
+Description=Mount root.img
+OnFailure=emergency.target
+
+[Mount]
+What=/root.img
+Where=/tmp
+Type=erofs

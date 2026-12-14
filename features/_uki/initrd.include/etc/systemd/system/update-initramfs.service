@@ -1,0 +1,14 @@
+[Unit]
+Wants=sysroot-boot-efi.mount
+After=sysroot-boot-efi.mount
+Wants=sysroot.mount
+After=sysroot.mount
+OnFailure=emergency.target
+
+[Service]
+Type=simple
+BindPaths=/proc:/sysroot/proc:rbind
+BindPaths=/sys:/sysroot/sys:rbind
+BindPaths=/dev:/sysroot/dev:rbind
+BindPaths=/run:/sysroot/run:rbind
+ExecStart=chroot /sysroot && dracut -f --no-hostonly

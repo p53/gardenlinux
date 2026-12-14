@@ -1,0 +1,9 @@
+[Unit]
+Wants=sysroot.mount
+After=sysroot.mount
+OnFailure=emergency.target
+
+[Service]
+Type=simple
+ExecStartPre=mkdir -p /sysroot/etc/kernel
+ExecStart=echo -n "root=LABEL=ROOT " | cat - /proc/cmdline > /sysroot/etc/kernel/cmdline

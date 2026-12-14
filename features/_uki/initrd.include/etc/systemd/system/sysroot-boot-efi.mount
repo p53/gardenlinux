@@ -1,0 +1,10 @@
+[Unit]
+Wants=dev-disk-by\x2dlabel-ESP.device
+After=dev-disk-by\x2dlabel-ESP.device
+OnFailure=emergency.target
+Wants=sysroot.mount
+After=sysroot.mount
+
+[Mount]
+What=/dev/disk/by-label/ESP
+Where=/sysroot/boot/efi
