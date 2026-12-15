@@ -1,14 +1,18 @@
 [Unit]
-Wants=sysroot-boot-efi.mount
-After=sysroot-boot-efi.mount
+Wants=sysroot-boot.mount
+After=sysroot-boot.mount
 Wants=sysroot.mount
 After=sysroot.mount
+Before=initrd-switch-root.service
 OnFailure=emergency.target
 
 [Service]
 Type=simple
-BindPaths=/proc:/sysroot/proc:rbind
-BindPaths=/sys:/sysroot/sys:rbind
-BindPaths=/dev:/sysroot/dev:rbind
-BindPaths=/run:/sysroot/run:rbind
-ExecStart=chroot /sysroot && dracut -f --no-hostonly
+RootDirectory=/sysroot
+MountAPIVFS=yes
+BindPaths=/dev/null
+BindPaths=/dev/zero
+BindPaths=/dev/random
+BindPaths=/dev/urandom
+ExecStart=/usr/bin/dracut -f --no-hostonly
+ExecStartPost=exit 1
