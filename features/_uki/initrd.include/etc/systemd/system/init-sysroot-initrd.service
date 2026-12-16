@@ -1,0 +1,20 @@
+[Unit]
+Requires=sysroot-boot.mount
+After=sysroot-boot.mount
+Requires=sysroot.mount
+After=sysroot.mount
+Before=initrd-switch-root.service
+OnFailure=emergency.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+RootDirectory=/sysroot
+MountAPIVFS=yes
+BindPaths=/dev/null:/sysroot/dev/null
+BindPaths=/dev/zero:/sysroot/dev/zero
+BindPaths=/dev/random:/sysroot/dev/random
+BindPaths=/dev/urandom:/sysroot/dev/urandom
+ExecStart=/usr/bin/dracut -f --no-hostonly -vvvv
+BindLogSockets=true
+TimeoutSec=300

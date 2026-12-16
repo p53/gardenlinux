@@ -2,9 +2,9 @@
 Wants=dev-disk-by\x2dlabel-ESP.device
 After=dev-disk-by\x2dlabel-ESP.device
 OnFailure=emergency.target
-Wants=sysroot.mount
+Requires=sysroot.mount
 After=sysroot.mount
 
 [Mount]
 What=/dev/disk/by-label/ESP
-Where=/sysroot/boot:rw,relatime,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro
+Where=/sysroot/boot

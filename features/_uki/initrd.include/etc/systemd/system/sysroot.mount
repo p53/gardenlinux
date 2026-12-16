@@ -3,7 +3,7 @@ Wants=dev-disk-by\x2dlabel-ROOT.device
 After=dev-disk-by\x2dlabel-ROOT.device
 Wants=systemd-repart.service
 After=systemd-repart.service
-Before=sysroot-boot-efi.mount
+Before=sysroot-boot.mount
 OnFailure=emergency.target
 
 [Mount]

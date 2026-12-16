@@ -1,8 +1,10 @@
 [Unit]
-Wants=sysroot-boot.mount
+Requires=sysroot-boot.mount
 After=sysroot-boot.mount
 OnFailure=emergency.target
 
 [Service]
-Type=simple
-ExecStart=/usr/bin/bootctl install --esp-path=/sysroot/boot --root=/sysroot
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/bootctl install --esp-path=/boot --root=/sysroot
+TimeoutSec=300
