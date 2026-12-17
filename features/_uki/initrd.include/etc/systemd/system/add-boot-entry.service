@@ -7,7 +7,8 @@ OnFailure=emergency.target
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStartPre=/bin/bash -c 'echo "GardenLinux Ironcore Compute Node" > /sysroot/boot/loader/entries/node.conf'
-ExecStartPre=/bin/bash -c 'echo "linux $(basename $(ls /sysroot/boot/vmlinuz*))" >> /sysroot/boot/loader/entries/node.conf'
-ExecStart=/bin/bash -c 'echo "initrd $(basename $(ls /sysroot/boot/initrd*))" >> /sysroot/boot/loader/entries/node.conf'
+ExecStartPre=/bin/bash -c 'echo "title GardenLinux Ironcore Compute Node" > /sysroot/boot/loader/entries/node.conf'
+ExecStartPre=/bin/bash -c 'echo "linux /$(basename $(ls /sysroot/boot/vmlinuz*))" >> /sysroot/boot/loader/entries/node.conf'
+ExecStart=/bin/bash -c 'echo "initrd /$(basename $(ls /sysroot/boot/initrd*))" >> /sysroot/boot/loader/entries/node.conf'
+ExecStartPost=/bin/bash -c 'echo "options $(cat /sysroot/etc/kernel/cmdline)" >> /sysroot/boot/loader/entries/node.conf'
 TimeoutSec=60

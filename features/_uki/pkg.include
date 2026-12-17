@@ -8,5 +8,4 @@ systemd-cryptsetup
 systemd-ukify
 tpm2-tools
 vim
-linux-image-$arch
 coreutils
